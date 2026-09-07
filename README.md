@@ -16,15 +16,15 @@ Claude APIを使って、店舗・サービスのFAQに基づいた問い合わ�
 ```bash
 git clone <このリポジトリのURL>
 cd faq-bot-demo
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 
 cp .env.example .env
 # .env を開いて ANTHROPIC_API_KEY に自分のAPIキーを設定してください
 
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```
+
+依存関係の管理には [uv](https://docs.astral.sh/uv/) を使用しています。`uv sync` で `pyproject.toml` に基づいた仮想環境が自動的に作成されます。
 
 起動後、ブラウザで http://localhost:8000 を開くとチャットUIが表示されます。
 
@@ -38,7 +38,7 @@ curl -X POST http://localhost:8000/api/ask \
 
 ## 技術構成
 
-- Python / FastAPI
+- Python / FastAPI（パッケージ管理: uv）
 - Anthropic Claude API (`claude-sonnet-5`)
 - フロントエンドはReact(CDN読み込み、ビルド不要)
 

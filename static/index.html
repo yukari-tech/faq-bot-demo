@@ -6,7 +6,7 @@
 <title>FAQ自動応答ボット デモ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #fffdf5;
@@ -33,7 +33,6 @@
   .app { width: 100%; max-width: 560px; }
   .header { margin-bottom: 18px; text-align: center; }
   .header h1 {
-    font-family: "Yusei Magic", "Zen Maru Gothic", sans-serif;
     font-size: 26px;
     margin: 0 0 6px;
     color: var(--accent);
@@ -41,7 +40,6 @@
   .header p { font-size: 13px; color: var(--text-muted); margin: 0; }
   .badge {
     display: inline-block;
-    font-family: "Yusei Magic", sans-serif;
     font-size: 11px;
     color: #fff;
     background: var(--accent-2);
@@ -76,10 +74,8 @@
     white-space: pre-wrap;
   }
   .msg.bot { background: var(--bot-bg); align-self: flex-start; border-bottom-left-radius: 4px; }
-  .msg.bot::before { content: "🌸 "; }
   .msg.user { background: var(--user-bg); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
   .msg.pending { color: var(--text-muted); font-style: italic; }
-  .msg.pending::before { content: "💭 "; }
   form { display: flex; gap: 8px; padding: 14px; border-top: 3px dashed var(--border); }
   input[type="text"] {
     flex: 1;
@@ -97,7 +93,6 @@
     border-radius: 999px;
     background: var(--accent);
     color: white;
-    font-family: "Yusei Magic", sans-serif;
     font-size: 13px;
     cursor: pointer;
   }
@@ -124,9 +119,9 @@
 const { useState, useRef, useEffect } = React;
 
 const EXAMPLE_QUESTIONS = [
-  { label: "送料は?💰", q: "送料はいくらですか？" },
-  { label: "返品できる?📦", q: "返品できますか？" },
-  { label: "海外発送は?✈️", q: "海外に発送できますか？" },
+  { label: "送料は？", q: "送料はいくらですか？" },
+  { label: "返品できる？", q: "返品できますか？" },
+  { label: "海外発送は？", q: "海外に発送できますか？" },
 ];
 
 function App() {
@@ -190,7 +185,7 @@ function App() {
       <div className="header">
         <span className="badge">DEMO</span>
         <h1>FAQ自動応答ボット</h1>
-        <p>Claude APIを使った、問い合わせ自動応答のデモです🌷 サンプルのオンラインショップFAQに基づいて答えます。</p>
+        <p>Claude APIを使った、問い合わせ自動応答のデモです。サンプルのオンラインショップFAQに基づいて答えます。</p>
       </div>
 
       <div className="chat">
@@ -208,7 +203,7 @@ function App() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
-          <button type="submit" disabled={sending}>送信♡</button>
+          <button type="submit" disabled={sending}>送信</button>
         </form>
       </div>
 

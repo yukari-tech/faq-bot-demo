@@ -25,22 +25,10 @@
     justify-content: center;
     padding: 32px 16px;
   }
-  .app {
-    width: 100%;
-    max-width: 560px;
-  }
-  .header {
-    margin-bottom: 16px;
-  }
-  .header h1 {
-    font-size: 20px;
-    margin: 0 0 4px;
-  }
-  .header p {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin: 0;
-  }
+  .app { width: 100%; max-width: 560px; }
+  .header { margin-bottom: 16px; }
+  .header h1 { font-size: 20px; margin: 0 0 4px; }
+  .header p { font-size: 13px; color: var(--text-muted); margin: 0; }
   .badge {
     display: inline-block;
     font-size: 11px;
@@ -74,27 +62,10 @@
     line-height: 1.6;
     white-space: pre-wrap;
   }
-  .msg.bot {
-    background: var(--bot-bg);
-    align-self: flex-start;
-    border-bottom-left-radius: 2px;
-  }
-  .msg.user {
-    background: var(--user-bg);
-    color: white;
-    align-self: flex-end;
-    border-bottom-right-radius: 2px;
-  }
-  .msg.pending {
-    color: var(--text-muted);
-    font-style: italic;
-  }
-  form {
-    display: flex;
-    gap: 8px;
-    padding: 12px;
-    border-top: 1px solid var(--border);
-  }
+  .msg.bot { background: var(--bot-bg); align-self: flex-start; border-bottom-left-radius: 2px; }
+  .msg.user { background: var(--user-bg); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+  .msg.pending { color: var(--text-muted); font-style: italic; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
   input[type="text"] {
     flex: 1;
     padding: 10px 12px;
@@ -111,15 +82,8 @@
     font-size: 14px;
     cursor: pointer;
   }
-  button:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
-  .examples {
-    margin-top: 12px;
-    font-size: 12px;
-    color: var(--text-muted);
-  }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .examples { margin-top: 12px; font-size: 12px; color: var(--text-muted); }
   .examples button {
     background: var(--surface);
     color: var(--accent);
@@ -131,81 +95,115 @@
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="header">
-    <span class="badge">DEMO</span>
-    <h1>FAQ自動応答ボット</h1>
-    <p>Claude APIを使った、問い合わせ自動応答のデモです(サンプルのオンラインショップFAQに基づいて回答します)。</p>
-  </div>
+<div id="root"></div>
 
-  <div class="chat">
-    <div class="messages" id="messages">
-      <div class="msg bot">こんにちは！配送や返品、支払い方法など、なんでも聞いてください。</div>
-    </div>
-    <form id="form">
-      <input type="text" id="input" placeholder="例: 返品はできますか？" autocomplete="off" />
-      <button type="submit" id="send">送信</button>
-    </form>
-  </div>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-  <div class="examples">
-    よくある質問の例:
-    <button type="button" data-q="送料はいくらですか？">送料は？</button>
-    <button type="button" data-q="返品できますか？">返品できる？</button>
-    <button type="button" data-q="海外に発送できますか？">海外発送は？</button>
-  </div>
-</div>
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
 
-<script>
-  const messagesEl = document.getElementById('messages');
-  const form = document.getElementById('form');
-  const input = document.getElementById('input');
-  const sendBtn = document.getElementById('send');
+const EXAMPLE_QUESTIONS = [
+  { label: "送料は?", q: "送料はいくらですか？" },
+  { label: "返品できる?", q: "返品できますか？" },
+  { label: "海外発送は?", q: "海外に発送できますか？" },
+];
 
-  function addMessage(text, role) {
-    const div = document.createElement('div');
-    div.className = 'msg ' + role;
-    div.textContent = text;
-    messagesEl.appendChild(div);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-    return div;
-  }
+function App() {
+  const [messages, setMessages] = useState([
+    { role: "bot", text: "こんにちは！配送や返品、支払い方法など、なんでも聞いてください。" },
+  ]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   async function ask(question) {
-    addMessage(question, 'user');
-    const pending = addMessage('回答を考えています…', 'bot pending');
-    input.value = '';
-    sendBtn.disabled = true;
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", text: question },
+      { role: "bot pending", text: "回答を考えています…" },
+    ]);
+    setInput("");
+    setSending(true);
+
     try {
-      const res = await fetch('/api/ask', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
       });
       const data = await res.json();
-      pending.classList.remove('pending');
-      if (!res.ok) {
-        pending.textContent = 'エラー: ' + (data.detail || '不明なエラーが発生しました');
-      } else {
-        pending.textContent = data.answer;
-      }
+      setMessages((prev) => {
+        const next = [...prev];
+        next[next.length - 1] = {
+          role: "bot",
+          text: res.ok ? data.answer : "エラー: " + (data.detail || "不明なエラーが発生しました"),
+        };
+        return next;
+      });
     } catch (err) {
-      pending.classList.remove('pending');
-      pending.textContent = '通信エラーが発生しました。サーバーが起動しているか確認してください。';
+      setMessages((prev) => {
+        const next = [...prev];
+        next[next.length - 1] = {
+          role: "bot",
+          text: "通信エラーが発生しました。サーバーが起動しているか確認してください。",
+        };
+        return next;
+      });
     } finally {
-      sendBtn.disabled = false;
+      setSending(false);
     }
   }
 
-  form.addEventListener('submit', (e) => {
+  function handleSubmit(e) {
     e.preventDefault();
-    const q = input.value.trim();
+    const q = input.trim();
     if (q) ask(q);
-  });
+  }
 
-  document.querySelectorAll('.examples button').forEach((btn) => {
-    btn.addEventListener('click', () => ask(btn.dataset.q));
-  });
+  return (
+    <div className="app">
+      <div className="header">
+        <span className="badge">DEMO</span>
+        <h1>FAQ自動応答ボット</h1>
+        <p>Claude APIを使った、問い合わせ自動応答のデモです(サンプルのオンラインショップFAQに基づいて回答します)。</p>
+      </div>
+
+      <div className="chat">
+        <div className="messages">
+          {messages.map((m, i) => (
+            <div key={i} className={"msg " + m.role}>{m.text}</div>
+          ))}
+          <div ref={messagesEndRef} />
+        </div>
+        <form onSubmit={handleSubmit}>
+          <input
+            type="text"
+            placeholder="例: 返品はできますか？"
+            autoComplete="off"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <button type="submit" disabled={sending}>送信</button>
+        </form>
+      </div>
+
+      <div className="examples">
+        よくある質問の例:
+        {EXAMPLE_QUESTIONS.map((ex) => (
+          <button key={ex.q} type="button" onClick={() => ask(ex.q)}>{ex.label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 </script>
 </body>
 </html>

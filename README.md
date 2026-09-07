@@ -40,7 +40,7 @@ curl -X POST http://localhost:8000/api/ask \
 
 - Python / FastAPI
 - Anthropic Claude API (`claude-sonnet-5`)
-- フロントエンドは素のHTML/CSS/JavaScript(ビルド不要)
+- フロントエンドはReact(CDN読み込み、ビルド不要)
 
 ## 補足
 

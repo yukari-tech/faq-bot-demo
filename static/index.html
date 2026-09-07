@@ -4,93 +4,113 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FAQ自動応答ボット デモ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f5f6f8;
+    --bg: #fff5fa;
     --surface: #ffffff;
-    --border: #e0e3e8;
-    --text: #1f2430;
-    --text-muted: #6b7180;
-    --accent: #3d5afe;
-    --bot-bg: #eef0ff;
-    --user-bg: #3d5afe;
+    --border: #ffd6e8;
+    --text: #4a3b45;
+    --text-muted: #b08ca0;
+    --accent: #ff7ab6;
+    --accent-2: #b8a6ff;
+    --bot-bg: #fde2ee;
+    --user-bg: #ff7ab6;
+    --shadow: 0 4px 16px rgba(255, 122, 182, 0.15);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: linear-gradient(180deg, #fff5fa 0%, #f5f0ff 100%);
     color: var(--text);
-    font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-family: "Zen Maru Gothic", "Hiragino Sans", sans-serif;
     display: flex;
     justify-content: center;
     padding: 32px 16px;
   }
   .app { width: 100%; max-width: 560px; }
-  .header { margin-bottom: 16px; }
-  .header h1 { font-size: 20px; margin: 0 0 4px; }
+  .header { margin-bottom: 18px; text-align: center; }
+  .header h1 {
+    font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+    font-size: 26px;
+    margin: 0 0 6px;
+    color: var(--accent);
+    text-shadow: 2px 2px 0 var(--accent-2);
+  }
   .header p { font-size: 13px; color: var(--text-muted); margin: 0; }
   .badge {
     display: inline-block;
+    font-family: "Mochiy Pop One", sans-serif;
     font-size: 11px;
-    color: var(--accent);
-    background: var(--bot-bg);
-    padding: 2px 8px;
+    color: #fff;
+    background: var(--accent-2);
+    padding: 4px 12px;
     border-radius: 999px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .chat {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 3px solid var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
     height: 480px;
+    overflow: hidden;
   }
   .messages {
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   .msg {
-    max-width: 80%;
-    padding: 10px 14px;
-    border-radius: 12px;
+    max-width: 78%;
+    padding: 12px 16px;
+    border-radius: 20px;
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.7;
     white-space: pre-wrap;
   }
-  .msg.bot { background: var(--bot-bg); align-self: flex-start; border-bottom-left-radius: 2px; }
-  .msg.user { background: var(--user-bg); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+  .msg.bot { background: var(--bot-bg); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.bot::before { content: "🌸 "; }
+  .msg.user { background: var(--user-bg); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
   .msg.pending { color: var(--text-muted); font-style: italic; }
-  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+  .msg.pending::before { content: "💭 "; }
+  form { display: flex; gap: 8px; padding: 14px; border-top: 3px dashed var(--border); }
   input[type="text"] {
     flex: 1;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    padding: 11px 16px;
+    border: 2px solid var(--border);
+    border-radius: 999px;
     font-size: 14px;
+    font-family: inherit;
+    outline: none;
   }
+  input[type="text"]:focus { border-color: var(--accent); }
   button {
-    padding: 10px 18px;
+    padding: 10px 20px;
     border: none;
-    border-radius: 8px;
+    border-radius: 999px;
     background: var(--accent);
     color: white;
-    font-size: 14px;
+    font-family: "Mochiy Pop One", sans-serif;
+    font-size: 13px;
     cursor: pointer;
   }
-  button:disabled { opacity: 0.6; cursor: default; }
-  .examples { margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .examples { margin-top: 14px; font-size: 12px; color: var(--text-muted); text-align: center; }
   .examples button {
-    background: var(--surface);
+    background: #fff;
     color: var(--accent);
-    border: 1px solid var(--border);
-    padding: 4px 10px;
+    border: 2px solid var(--border);
+    padding: 5px 14px;
     font-size: 12px;
-    margin: 4px 6px 0 0;
+    margin: 6px 5px 0;
   }
 </style>
 </head>
@@ -105,14 +125,14 @@
 const { useState, useRef, useEffect } = React;
 
 const EXAMPLE_QUESTIONS = [
-  { label: "送料は?", q: "送料はいくらですか？" },
-  { label: "返品できる?", q: "返品できますか？" },
-  { label: "海外発送は?", q: "海外に発送できますか？" },
+  { label: "送料は?💰", q: "送料はいくらですか？" },
+  { label: "返品できる?📦", q: "返品できますか？" },
+  { label: "海外発送は?✈️", q: "海外に発送できますか？" },
 ];
 
 function App() {
   const [messages, setMessages] = useState([
-    { role: "bot", text: "こんにちは！配送や返品、支払い方法など、なんでも聞いてください。" },
+    { role: "bot", text: "こんにちは！配送や返品、支払い方法など、なんでも聞いてね〜" },
   ]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -126,7 +146,7 @@ function App() {
     setMessages((prev) => [
       ...prev,
       { role: "user", text: question },
-      { role: "bot pending", text: "回答を考えています…" },
+      { role: "bot pending", text: "考え中…" },
     ]);
     setInput("");
     setSending(true);
@@ -171,7 +191,7 @@ function App() {
       <div className="header">
         <span className="badge">DEMO</span>
         <h1>FAQ自動応答ボット</h1>
-        <p>Claude APIを使った、問い合わせ自動応答のデモです(サンプルのオンラインショップFAQに基づいて回答します)。</p>
+        <p>Claude APIを使った、問い合わせ自動応答のデモです🌷 サンプルのオンラインショップFAQに基づいて答えます。</p>
       </div>
 
       <div className="chat">
@@ -189,7 +209,7 @@ function App() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
-          <button type="submit" disabled={sending}>送信</button>
+          <button type="submit" disabled={sending}>送信♡</button>
         </form>
       </div>
 
